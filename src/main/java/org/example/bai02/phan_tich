@@ -1,0 +1,22 @@
+Vì sao vẫn bị sai dữ liệu khi không có Transaction?
+Hiện tại hệ thống đang chạy ở auto-commit mode, nghĩa là:
+Mỗi câu lệnh update() có thể được commit ngay lập tức xuống database.
+Trace tình huống lỗi
+Giả sử xảy ra lỗi ở bước hoàn kho:
+Product product = session.get(Product.class, order.getProductId());
+Nếu:
+order.getProductId() = null
+-> product = null
+-> product.setStock(...) → NullPointerException
+
+Thiệt hại thực tế
+Sai lệch tồn kho
+Hệ thống nghĩ hàng đã bị trừ (do đơn đã từng đặt)
+Nhưng thực tế không được hoàn lại
+Mất doanh thu tiềm năng
+Hàng vẫn còn nhưng hệ thống báo hết
+Sai báo cáo
+Inventory report bị lệch
+Khó kiểm kê
+Bug dây chuyền
+Các đơn sau có thể bị từ chối vì “hết hàng giả”
